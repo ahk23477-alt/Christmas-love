@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>More Than Friends? Merry Christmas 🎄💌</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #7f1d1d 0%, #3b0a14 48%, #0f172a 100%);
+      color: #fff8f0;
+      display: flex;
+      justify-content: center;
+      padding: 18px 14px 64px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    canvas#snowCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 450px;
+      position: relative;
+      z-index: 2;
+    }
+    .lights {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 12px;
+      font-size: 1.15rem;
+      animation: twinkle 1.2s infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.55; filter: drop-shadow(0 0 4px #fde047); }
+      to { opacity: 1; filter: drop-shadow(0 0 12px #fb7185); }
+    }
+    .hero-card {
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
+      border-radius: 28px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42);
+      margin-bottom: 18px;
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(253, 224, 71, 0.2);
+      color: #fef08a;
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .pill-light {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; color: #fff; }
+    h2 { font-size: 1.16rem; color: #991b1b; margin-bottom: 8px; }
+    p.sub { font-size: 0.92rem; line-height: 1.65; color: #ffe4e6; margin-bottom: 12px; }
+
+    .gift-stage {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 18px 12px;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+    .gift-emoji {
+      font-size: 4rem;
+      display: inline-block;
+      animation: bounceGift 1.5s infinite;
+    }
+    @keyframes bounceGift {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.06); }
+    }
+    .letter-popup {
+      display: none;
+      background: #fffbeb;
+      color: #451a03;
+      border: 2px dashed #b91c1c;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      line-height: 1.8;
+      font-size: 0.93rem;
+      margin-top: 12px;
+    }
+
+    .card {
+      background: #fffdf9;
+      color: #3f1d24;
+      border-radius: 24px;
+      padding: 20px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+      border: 1.5px solid #f5d0d0;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(45deg, #dc2626, #ef4444);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(220, 38, 38, 0.3);
+      transition: transform 0.15s;
+      margin: 4px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-green { background: linear-gradient(45deg, #15803d, #22c55e); }
+    .btn-gold { background: linear-gradient(45deg, #d97706, #fbbf24); color: #291402; }
+
+    /* Meter */
+    .meter-wrap {
+      height: 22px;
+      background: #fee2e2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+      border: 1.5px solid #fca5a5;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, #f43f5e, #dc2626);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.45s ease;
+    }
+
+    /* Photos */
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .polaroid {
+      background: #fff;
+      border: 1px solid #f0d5d5;
+      border-radius: 14px;
+      padding: 7px 7px 11px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .polaroid img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 5px;
+    }
+    .polaroid.wide { grid-column: span 2; }
+    .polaroid.wide img { height: 150px; }
+    .polaroid small { font-size: 0.78rem; color: #7f1d1d; font-weight: 600; }
+
+    /* Reason Box */
+    .reason-box {
+      background: #fef2f2;
+      border: 1.5px dashed #f87171;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.92rem;
+      color: #7f1d1d;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+      font-weight: 600;
+    }
+
+    /* Scratch Card */
+    .scratch-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #fca5a5;
+      background: #fff;
+    }
+    .scratch-secret {
+      padding: 18px 14px;
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: #7f1d1d;
+      text-align: left;
+    }
+    canvas#vowCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Open When */
+    .open-box {
+      background: #fef2f2;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #7f1d1d;
+      line-height: 1.65;
+      min-height: 54px;
+    }
+
+    /* Tree */
+    .tree-box {
+      background: #ecfdf5;
+      border: 2px solid #86efac;
+      border-radius: 18px;
+      padding: 14px 10px;
+      margin: 10px 0;
+      text-align: center;
+    }
+
+    /* Coupons */
+    .coupon {
+      background: #fef2f2;
+      border-left: 7px solid #dc2626;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.87rem;
+    }
+    .coupon button {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .coupon.used { opacity: 0.6; border-left-color: #6b7280; }
+    .coupon.used button { background: #6b7280; }
+
+    /* Final Question Trap */
+    .trap-zone {
+      position: relative;
+      height: 105px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+    #noBtn {
+      background: #9ca3af;
+      box-shadow: none;
+      position: relative;
+      transition: all 0.14s ease;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      justify-content: center;
+      align-items: center;
+      z-index: 25;
+      padding: 18px;
+    }
+    .modal img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 16px;
+      border: 3px solid #fff;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+  <div class="wrap">
+    <!-- 1. LIGHTS -->
+    <div class="lights">
+      <span>🔴</span><span>🟡</span><span>🟢</span><span>🔴</span><span>🟡</span><span>🟢</span><span>🔴</span>
+    </div>
+
+    <!-- 2. HERO GIFT BOX -->
+    <div class="hero-card">
+      <div class="pill">🎄 MERRY CHRISTMAS 2026 🎄</div>
+      <h1>ချစ်ရပါသော နှင်းဝတ်မှုံသို့ 💌</h1>
+      <p class="sub">ဒီခရစ္စမတ်ညမှာ စိတ်ထဲသိမ်းထားတာလေး ဖွင့်ပြောချင်လို့ လက်ဆောင်ဘူးလေး ပြင်ဆင်ထားတယ်နော်</p>
+
+      <div class="gift-stage" onclick="openGift()">
+        <div class="gift-emoji" id="giftIcon">🎁</div>
+        <div style="font-size:0.86rem; color:#fde047; font-weight:700; margin-top:6px;">
+          လက်ဆောင်ဘူးကို နှိပ်ဖွင့်လိုက်ပါ ✨
+        </div>
+      </div>
+
+      <button class="btn btn-gold" onclick="toggleMusic()">🎵 သီချင်း ဖွင့် / ပိတ်</button>
+      <button class="btn" onclick="burstSparkles()">✨ မီးရှူးမီးပန်း ပစ်မယ်</button>
+
+      <div class="letter-popup" id="giftLetter">
+        <strong>🎅 ခရစ္စမတ် ဖွင့်ပြောစာ :</strong><br>
+        ဟေး... ငါတို့က သူငယ်ချင်းလို ခင်ပေမဲ့ ငါ့ဘက်ကတော့ မင်းကို သူငယ်ချင်းထက် အများကြီး ပိုသဘောကျနေမိပြီ။ မင်းနဲ့ စကားပြောရတာ အရမ်းပျော်သလို၊ မင်းမရှိရင် တစ်ခုခု လိုနေသလိုပဲ ခံစားရတယ်။ ဒီ Christmas မှာ အမှန်အတိုင်း ပြောလိုက်ပြီ — <strong>ငါ မင်းကို Crush နေတာပါ ❤️</strong>
+      </div>
+    </div>
+
+    <!-- 3. SITUATIONSHIP METER -->
+    <div class="card" style="text-align:center;">
+      <div class="pill pill-light">3. STATUS METER</div>
+      <h2>တို့နှစ်ယောက်က ဘာလဲ? 🤔</h2>
+      <div class="meter-wrap">
+        <div class="meter-fill" id="meterFill">35%</div>
+      </div>
+      <p id="meterNote" style="font-size:0.88rem; color:#991b1b; font-weight:700; margin-bottom:8px;">သူငယ်ချင်းလိုလို... ဒါပေမဲ့ ရင်ခုန်နေပြီ</p>
+      <button class="btn" onclick="upgradeStatus()">💘 အဆင့်မြှင့်ကြည့်မယ်</button>
+    </div>
+
+    <!-- 4. POLAROID PHOTOS -->
+    <div class="card">
+      <div class="pill pill-light">4. MEMORIES</div>
+      <h2>ကိုယ် အကြိုက်ဆုံး ပုံလေး ၃ ပုံ 📸</h2>
+      <div class="photo-grid">
+        <div class="polaroid wide" onclick="zoomPhoto('1.jpg')"><img src="1.jpg" alt="1" /><small>မြင်တိုင်း ပြုံးမိစေတဲ့ အပြုံးလေး ✨</small></div>
+        <div class="polaroid" onclick="zoomPhoto('2.jpg')"><img src="2.jpg" alt="2" /><small>ချစ်ဖို့ကောင်းလွန်းတယ် ❄️</small></div>
+        <div class="polaroid" onclick="zoomPhoto('3.jpg')"><img src="3.jpg" alt="3" /><small>သူငယ်ချင်းထက် ပိုချစ်ချင်သူ 💖</small></div>
+      </div>
+    </div>
+
+    <!-- 5. REASONS -->
+    <div class="card" style="text-align:center;">
+      <div class="pill pill-light">5. REASONS</div>
+      <h2>မင်းကို သဘောကျတဲ့ အချက်များ 🥰</h2>
+      <div class="reason-box" id="reasonBox">ခလုတ်နှိပ်ပြီး ဖတ်ကြည့်ပါ ✨</div>
+      <button class="btn" onclick="nextReason()">နောက်တစ်ချက် ဖတ်မယ် 💌</button>
+    </div>
+
+    <!-- 6. SCRATCH CONFESSION -->
+    <div class="card">
+      <div class="pill pill-light">6. SECRET SCRATCH</div>
+      <h2>လက်နဲ့ ခြစ်ကြည့်ရမယ့် လျှို့ဝှက်ချက် ✍️</h2>
+      <div class="scratch-wrap">
+        <div class="scratch-secret">
+          စကားပြောရင်းနဲ့ မသိမသာ ကြွေသွားတာပါ... တခြားသူတွေနဲ့ မတူဘဲ မင်းတစ်ယောက်တည်းကိုပဲ သဘောကျနေမိတာပါ 🎄❤️
+        </div>
+        <canvas id="vowCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- 7. OPEN WHEN -->
+    <div class="card">
+      <div class="pill pill-light">7. OPEN WHEN</div>
+      <h2>Open-When Christmas Cards 💌</h2>
+      <button class="btn" onclick="openWhen('
